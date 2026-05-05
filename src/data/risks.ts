@@ -1,0 +1,613 @@
+import type { Risk } from '@/models';
+import { stakeholders } from './stakeholders';
+
+export const risks: Risk[] = [
+  {
+    id: 'RSK-0001',
+    title: 'Core Banking System Unavailability',
+    description:
+      'The primary core banking platform (CBS) is running on EOL infrastructure with no active DR site configured. A single point of failure exists at the database tier. Extended downtime could halt all transaction processing, impacting customer SLAs and regulatory reporting obligations.',
+    category: 'operational',
+    severity: 'critical',
+    status: 'in_progress',
+    probability: 0.72,
+    impact: 0.95,
+    riskScore: 92,
+    owner: stakeholders[1],
+    department: 'Technology',
+    createdAt: '2025-01-08T09:00:00Z',
+    updatedAt: '2025-04-20T14:30:00Z',
+    dueDate: '2025-06-30T00:00:00Z',
+    tags: ['infrastructure', 'DR', 'SPOF', 'SLA'],
+    mitigationPlan:
+      'Provision secondary data centre with warm standby replica. Configure automated failover via Patroni for PostgreSQL cluster. Conduct quarterly DR drills. Implement chaos engineering test suite to validate failover RTO < 15 minutes.',
+    mitigationActions: [
+      {
+        id: 'act-001a',
+        description: 'Provision secondary data centre with warm standby',
+        owner: 'Priya Nair',
+        dueDate: '2025-05-15T00:00:00Z',
+        status: 'in_progress',
+      },
+      {
+        id: 'act-001b',
+        description: 'Configure automated PostgreSQL failover with Patroni',
+        owner: 'Rajesh Kumar',
+        dueDate: '2025-05-30T00:00:00Z',
+        status: 'pending',
+      },
+      {
+        id: 'act-001c',
+        description: 'Run first DR drill and document RTO/RPO outcomes',
+        owner: 'Priya Nair',
+        dueDate: '2025-06-20T00:00:00Z',
+        status: 'pending',
+      },
+    ],
+    relatedRisks: ['RSK-0003', 'RSK-0007'],
+    auditTrail: [
+      {
+        id: 'aud-001a',
+        timestamp: '2025-01-08T09:00:00Z',
+        actor: 'Amir Hassan',
+        action: 'Risk Created',
+        detail: 'Identified during annual infrastructure risk audit Q1 2025.',
+      },
+      {
+        id: 'aud-001b',
+        timestamp: '2025-02-14T11:20:00Z',
+        actor: 'Priya Nair',
+        action: 'Status Updated',
+        detail: 'Moved to In Progress. DR project kick-off meeting held.',
+      },
+      {
+        id: 'aud-001c',
+        timestamp: '2025-04-20T14:30:00Z',
+        actor: 'Rajesh Kumar',
+        action: 'Mitigation Updated',
+        detail: 'Secondary data centre procurement approved by board.',
+      },
+    ],
+    aiRecommendation:
+      'Based on incident pattern analysis, systems with EOL infrastructure and no tested DR have a 3x higher likelihood of extended outages during peak load periods (month-end and regulatory reporting windows). Recommend prioritising DR validation before the June 30 regulatory reporting deadline. Consider implementing automated canary health checks on the replication lag as an early warning mechanism.',
+    financialExposure: 4800000,
+    regulatoryReference: 'BNM/RH/PD 028-2',
+  },
+  {
+    id: 'RSK-0002',
+    title: 'PDPA Non-Compliance — Customer Data Retention',
+    description:
+      'An internal audit revealed that customer PII records in the legacy CRM system are being retained beyond the 7-year statutory limit under PDPA. Approximately 2.3 million records are affected. Non-compliance could trigger regulatory fines and reputational damage.',
+    category: 'compliance',
+    severity: 'critical',
+    status: 'open',
+    probability: 0.85,
+    impact: 0.88,
+    riskScore: 90,
+    owner: stakeholders[2],
+    department: 'Legal & Compliance',
+    createdAt: '2025-02-01T08:00:00Z',
+    updatedAt: '2025-04-18T10:00:00Z',
+    dueDate: '2025-05-31T00:00:00Z',
+    tags: ['PDPA', 'PII', 'compliance', 'data retention', 'regulatory'],
+    mitigationPlan:
+      'Implement automated data lifecycle policy in the CRM system. Purge all non-compliant records after legal review. Appoint a Data Protection Officer if not already in place. File voluntary disclosure with regulator if retention breaches are confirmed.',
+    mitigationActions: [
+      {
+        id: 'act-002a',
+        description: 'Classify all retained PII records and identify excess',
+        owner: 'David Lim',
+        dueDate: '2025-04-30T00:00:00Z',
+        status: 'in_progress',
+      },
+      {
+        id: 'act-002b',
+        description: 'Engage legal counsel for voluntary disclosure assessment',
+        owner: 'David Lim',
+        dueDate: '2025-05-10T00:00:00Z',
+        status: 'pending',
+      },
+      {
+        id: 'act-002c',
+        description: 'Implement automated purge job with audit logging',
+        owner: 'Priya Nair',
+        dueDate: '2025-05-25T00:00:00Z',
+        status: 'pending',
+      },
+    ],
+    relatedRisks: ['RSK-0005'],
+    auditTrail: [
+      {
+        id: 'aud-002a',
+        timestamp: '2025-02-01T08:00:00Z',
+        actor: 'David Lim',
+        action: 'Risk Created',
+        detail: 'Discovered during PDPA gap analysis conducted by external auditor.',
+      },
+      {
+        id: 'aud-002b',
+        timestamp: '2025-03-15T09:45:00Z',
+        actor: 'Amir Hassan',
+        action: 'Severity Escalated',
+        detail: 'Escalated to Critical after regulator issued industry-wide advisory on data retention.',
+      },
+    ],
+    aiRecommendation:
+      'Pattern detection indicates this risk is compounded by the absence of a centralised data catalogue, making it difficult to track PII across systems. Recommend immediate deployment of a data discovery tool before remediation begins. Similar organisations that self-disclosed to regulators received 40-60% lower penalties on average. Early voluntary disclosure is advised.',
+    financialExposure: 2500000,
+    regulatoryReference: 'PDPA 2010 — Section 40',
+  },
+  {
+    id: 'RSK-0003',
+    title: 'Third-Party Payment Gateway Concentration Risk',
+    description:
+      'Over 78% of all payment transaction volumes are routed through a single payment gateway provider (Stripe SEA). A service disruption at the provider level would halt revenue-generating transactions. No secondary gateway is currently configured for automatic fallback.',
+    category: 'vendor',
+    severity: 'high',
+    status: 'in_progress',
+    probability: 0.45,
+    impact: 0.90,
+    riskScore: 78,
+    owner: stakeholders[4],
+    department: 'Procurement',
+    createdAt: '2025-01-15T10:00:00Z',
+    updatedAt: '2025-04-10T16:00:00Z',
+    dueDate: '2025-07-15T00:00:00Z',
+    tags: ['vendor', 'payment', 'concentration', 'fallback', 'SLA'],
+    mitigationPlan:
+      'Onboard a secondary payment gateway (Adyen or Billplz) with routing logic that auto-switches when the primary gateway returns errors exceeding a 2% threshold over 5 minutes. Negotiate SLA with enhanced uptime commitments from primary provider.',
+    mitigationActions: [
+      {
+        id: 'act-003a',
+        description: 'Complete RFP for secondary gateway provider',
+        owner: 'James Tan',
+        dueDate: '2025-05-01T00:00:00Z',
+        status: 'completed',
+      },
+      {
+        id: 'act-003b',
+        description: 'Implement gateway routing abstraction layer',
+        owner: 'Priya Nair',
+        dueDate: '2025-06-15T00:00:00Z',
+        status: 'in_progress',
+      },
+    ],
+    relatedRisks: ['RSK-0001'],
+    auditTrail: [
+      {
+        id: 'aud-003a',
+        timestamp: '2025-01-15T10:00:00Z',
+        actor: 'James Tan',
+        action: 'Risk Created',
+        detail: 'Identified after 4-hour Stripe outage in January caused RM 1.2M revenue loss.',
+      },
+    ],
+    aiRecommendation:
+      'Correlation analysis shows that payment gateway disruptions in the SEA region tend to cluster around major regional public holidays and month-end settlement windows. Recommend pre-scheduling gateway stress tests before Hari Raya and Chinese New Year periods. The gateway abstraction layer should also implement circuit breaker patterns (Resilience4j) to prevent cascade failures.',
+    financialExposure: 3200000,
+    regulatoryReference: undefined,
+  },
+  {
+    id: 'RSK-0004',
+    title: 'API Security — Broken Object Level Authorisation',
+    description:
+      'A penetration test identified BOLA (Broken Object Level Authorisation) vulnerabilities across 12 API endpoints in the customer self-service portal. Exploitation could allow an authenticated user to access another customer\'s account data and transaction history.',
+    category: 'security',
+    severity: 'critical',
+    status: 'in_progress',
+    probability: 0.65,
+    impact: 0.92,
+    riskScore: 88,
+    owner: stakeholders[6],
+    department: 'Technology',
+    createdAt: '2025-03-01T08:00:00Z',
+    updatedAt: '2025-04-22T09:00:00Z',
+    dueDate: '2025-05-15T00:00:00Z',
+    tags: ['security', 'API', 'OWASP', 'BOLA', 'pentest'],
+    mitigationPlan:
+      'Remediate all 12 identified endpoints with proper object-level authorisation checks. Implement API gateway-level policy enforcement using OPA (Open Policy Agent). Conduct regression pentest post-fix. Add BOLA detection to SIEM monitoring rules.',
+    mitigationActions: [
+      {
+        id: 'act-004a',
+        description: 'Patch 12 vulnerable endpoints with BOLA fixes',
+        owner: 'Rajesh Kumar',
+        dueDate: '2025-04-30T00:00:00Z',
+        status: 'in_progress',
+      },
+      {
+        id: 'act-004b',
+        description: 'Integrate OPA policy enforcement at API gateway',
+        owner: 'Rajesh Kumar',
+        dueDate: '2025-05-10T00:00:00Z',
+        status: 'pending',
+      },
+    ],
+    relatedRisks: ['RSK-0002', 'RSK-0005'],
+    auditTrail: [
+      {
+        id: 'aud-004a',
+        timestamp: '2025-03-01T08:00:00Z',
+        actor: 'Rajesh Kumar',
+        action: 'Risk Created',
+        detail: 'Raised after external pentest report (Secureworks, March 2025).',
+      },
+    ],
+    aiRecommendation:
+      'BOLA vulnerabilities in financial APIs are among the most frequently exploited attack vectors per OWASP API Top 10 2023. The pattern of 12 affected endpoints suggests a systemic gap in the authorization middleware, not isolated bugs. Recommend a framework-level fix rather than patching each endpoint individually — implementing a shared authorization filter in the Spring Security filter chain would address the root cause and prevent recurrence.',
+    financialExposure: 6000000,
+    regulatoryReference: 'BNM/RH/PD 030-2 (Cyber Risk)',
+  },
+  {
+    id: 'RSK-0005',
+    title: 'Cloud Cost Overrun — Untagged Resources',
+    description:
+      'AWS cost analysis identified RM 180,000 in monthly charges attributed to untagged, orphaned resources across 3 production AWS accounts. Resource sprawl is accelerating due to lack of tagging enforcement policies. Finance has flagged this as a P1 budget concern for Q2 2025.',
+    category: 'financial',
+    severity: 'high',
+    status: 'open',
+    probability: 0.90,
+    impact: 0.60,
+    riskScore: 72,
+    owner: stakeholders[3],
+    department: 'Finance',
+    createdAt: '2025-02-20T11:00:00Z',
+    updatedAt: '2025-04-15T13:00:00Z',
+    dueDate: '2025-05-31T00:00:00Z',
+    tags: ['cloud', 'AWS', 'cost', 'FinOps', 'tagging'],
+    mitigationPlan:
+      'Enforce mandatory tagging policy via AWS Service Control Policies (SCPs). Implement cost anomaly detection alerts. Conduct monthly FinOps review. Decommission orphaned resources after 30-day review period.',
+    mitigationActions: [
+      {
+        id: 'act-005a',
+        description: 'Audit and tag all existing untagged resources',
+        owner: 'Sarah Okonkwo',
+        dueDate: '2025-05-10T00:00:00Z',
+        status: 'in_progress',
+      },
+    ],
+    relatedRisks: [],
+    auditTrail: [
+      {
+        id: 'aud-005a',
+        timestamp: '2025-02-20T11:00:00Z',
+        actor: 'Sarah Okonkwo',
+        action: 'Risk Created',
+        detail: 'Identified from AWS Cost Explorer report shared by Finance in Feb review.',
+      },
+    ],
+    aiRecommendation:
+      'Analysis of cloud spend patterns suggests that untagged resource growth follows team headcount expansion. Tagging policies alone will not prevent recurrence — recommend integrating tagging validation into the CI/CD pipeline via terraform-compliance or similar IaC policy scanning. This ensures resources are tagged before provisioning, not after.',
+    financialExposure: 2160000,
+    regulatoryReference: undefined,
+  },
+  {
+    id: 'RSK-0006',
+    title: 'Digital Lending Module — Q3 Delivery Delay',
+    description:
+      'The Digital Lending Module is currently 6 weeks behind schedule due to resource contention between the mobile squad and the core banking integration team. The delay risks missing the regulatory approval window and impacts the planned Q3 revenue target of RM 8M.',
+    category: 'delivery',
+    severity: 'high',
+    status: 'in_progress',
+    probability: 0.80,
+    impact: 0.75,
+    riskScore: 76,
+    owner: stakeholders[5],
+    department: 'Delivery',
+    createdAt: '2025-03-10T09:00:00Z',
+    updatedAt: '2025-04-21T10:00:00Z',
+    dueDate: '2025-06-01T00:00:00Z',
+    tags: ['delivery', 'lending', 'Q3', 'schedule', 'revenue'],
+    mitigationPlan:
+      'Re-baseline the project timeline with executive sign-off. Assign dedicated integration team to resolve CBS dependency. Explore delivery of MVP scope for regulatory approval and defer non-critical features to Q4.',
+    mitigationActions: [
+      {
+        id: 'act-006a',
+        description: 'Re-baseline project plan with reduced scope',
+        owner: 'Mei Ling Chow',
+        dueDate: '2025-04-25T00:00:00Z',
+        status: 'completed',
+      },
+      {
+        id: 'act-006b',
+        description: 'Assign dedicated CBS integration engineer',
+        owner: 'Priya Nair',
+        dueDate: '2025-05-01T00:00:00Z',
+        status: 'in_progress',
+      },
+    ],
+    relatedRisks: ['RSK-0001'],
+    auditTrail: [
+      {
+        id: 'aud-006a',
+        timestamp: '2025-03-10T09:00:00Z',
+        actor: 'Mei Ling Chow',
+        action: 'Risk Created',
+        detail: 'Sprint velocity drop confirmed in sprint 14 retrospective.',
+      },
+      {
+        id: 'aud-006b',
+        timestamp: '2025-04-21T10:00:00Z',
+        actor: 'Amir Hassan',
+        action: 'Escalated to Board',
+        detail: 'Revenue impact escalated to board risk committee.',
+      },
+    ],
+    aiRecommendation:
+      'Delivery risk pattern analysis indicates that Q3 deadline pressure, combined with an unresolved technical dependency (CBS integration), has a high probability of triggering scope creep if scope reduction decisions are delayed. The MVP approach is the correct call — recommend formally documenting deferred features as a backlog release to manage stakeholder expectations and prevent informal scope re-addition.',
+    financialExposure: 8000000,
+    regulatoryReference: undefined,
+  },
+  {
+    id: 'RSK-0007',
+    title: 'Liquidity Reporting — Manual Reconciliation Errors',
+    description:
+      'The daily liquidity coverage ratio (LCR) report is produced via a manual Excel-based process by the treasury team. Three reconciliation errors were identified in Q1 2025, two of which resulted in incorrect LCR submissions to BNM. Continued manual processing increases the risk of regulatory breach.',
+    category: 'financial',
+    severity: 'high',
+    status: 'open',
+    probability: 0.75,
+    impact: 0.80,
+    riskScore: 80,
+    owner: stakeholders[3],
+    department: 'Finance',
+    createdAt: '2025-01-20T10:00:00Z',
+    updatedAt: '2025-04-05T09:00:00Z',
+    dueDate: '2025-07-31T00:00:00Z',
+    tags: ['LCR', 'BNM', 'regulatory', 'liquidity', 'finance', 'manual process'],
+    mitigationPlan:
+      'Automate daily LCR calculation and reporting using a purpose-built treasury data pipeline. Integrate with the core banking data warehouse. Implement maker-checker control and automated submission to BNM portal via API.',
+    mitigationActions: [
+      {
+        id: 'act-007a',
+        description: 'Define LCR automation requirements with treasury',
+        owner: 'Sarah Okonkwo',
+        dueDate: '2025-05-15T00:00:00Z',
+        status: 'pending',
+      },
+    ],
+    relatedRisks: ['RSK-0001'],
+    auditTrail: [
+      {
+        id: 'aud-007a',
+        timestamp: '2025-01-20T10:00:00Z',
+        actor: 'David Lim',
+        action: 'Risk Created',
+        detail: 'Escalated following BNM verbal feedback on Q4 2024 LCR submission accuracy.',
+      },
+    ],
+    aiRecommendation:
+      'Manual financial reporting processes account for 67% of regulatory reporting errors in similar institutions. The two Q1 2025 BNM submission errors represent a pattern, not an anomaly. If a third submission error occurs, BNM may escalate to a formal supervisory action. Recommend treating this as a critical priority despite the current high rating — timeline to automation should be accelerated to Q2 rather than Q3.',
+    financialExposure: 5000000,
+    regulatoryReference: 'BNM — Liquidity Coverage Ratio (LCR)',
+  },
+  {
+    id: 'RSK-0008',
+    title: 'Outsourced SOC — Limited Threat Visibility',
+    description:
+      'The outsourced Security Operations Centre (SOC) vendor (SecureNexus Sdn Bhd) does not have visibility into the cloud-native workloads deployed on EKS and Lambda in the last 8 months. Log ingestion gaps mean that potential threats in these environments go undetected.',
+    category: 'security',
+    severity: 'high',
+    status: 'open',
+    probability: 0.60,
+    impact: 0.85,
+    riskScore: 77,
+    owner: stakeholders[6],
+    department: 'Technology',
+    createdAt: '2025-03-05T10:00:00Z',
+    updatedAt: '2025-04-10T14:00:00Z',
+    dueDate: '2025-06-15T00:00:00Z',
+    tags: ['SOC', 'cloud', 'EKS', 'Lambda', 'threat detection', 'SIEM'],
+    mitigationPlan:
+      'Onboard EKS and Lambda log sources into the SOC SIEM (Splunk). Configure AWS GuardDuty findings to feed into the SOC ticketing workflow. Define SLA for threat detection and response for cloud environments.',
+    mitigationActions: [
+      {
+        id: 'act-008a',
+        description: 'Configure CloudWatch log export to Splunk',
+        owner: 'Rajesh Kumar',
+        dueDate: '2025-05-20T00:00:00Z',
+        status: 'in_progress',
+      },
+    ],
+    relatedRisks: ['RSK-0004'],
+    auditTrail: [
+      {
+        id: 'aud-008a',
+        timestamp: '2025-03-05T10:00:00Z',
+        actor: 'Rajesh Kumar',
+        action: 'Risk Created',
+        detail: 'Gap identified during cloud security posture assessment.',
+      },
+    ],
+    aiRecommendation:
+      'Cloud-native environments without SOC coverage represent a blind spot that attackers actively probe. Based on threat intelligence feeds, EKS clusters and serverless environments are increasingly targeted by cryptocurrency mining attacks and data exfiltration using misconfigured IAM roles. Recommend immediate implementation of AWS GuardDuty and CloudTrail alerting as a short-term compensating control while full SIEM integration is completed.',
+    financialExposure: 3500000,
+    regulatoryReference: 'BNM/RH/PD 030-2 (Cyber Risk)',
+  },
+  {
+    id: 'RSK-0009',
+    title: 'Vendor ESG Non-Compliance — Key Suppliers',
+    description:
+      'ESG audit of 15 top-tier vendors revealed that 4 suppliers (accounting for 32% of total procurement spend) cannot demonstrate compliance with the company\'s ESG supplier code. This exposes the company to reputational risk and potential disqualification from GLC tender requirements.',
+    category: 'compliance',
+    severity: 'medium',
+    status: 'open',
+    probability: 0.55,
+    impact: 0.65,
+    riskScore: 58,
+    owner: stakeholders[4],
+    department: 'Procurement',
+    createdAt: '2025-02-15T09:00:00Z',
+    updatedAt: '2025-03-30T11:00:00Z',
+    dueDate: '2025-08-31T00:00:00Z',
+    tags: ['ESG', 'vendor', 'compliance', 'GLC', 'procurement'],
+    mitigationPlan:
+      'Issue formal ESG compliance notice to the 4 non-compliant vendors. Require ESG roadmap submission within 30 days. Begin evaluation of compliant alternative vendors. Update procurement policy to require ESG certification for all new vendor onboarding.',
+    mitigationActions: [
+      {
+        id: 'act-009a',
+        description: 'Issue ESG compliance notices to affected vendors',
+        owner: 'James Tan',
+        dueDate: '2025-04-30T00:00:00Z',
+        status: 'completed',
+      },
+    ],
+    relatedRisks: [],
+    auditTrail: [
+      {
+        id: 'aud-009a',
+        timestamp: '2025-02-15T09:00:00Z',
+        actor: 'James Tan',
+        action: 'Risk Created',
+        detail: 'Identified during mandatory Bursa ESG supplier audit.',
+      },
+    ],
+    aiRecommendation:
+      'GLC procurement requirements are tightening on ESG compliance thresholds annually. Recommend embedding ESG scoring into the vendor scorecard system now, rather than conducting point-in-time audits. This allows continuous monitoring and prevents repeat breaches.',
+    financialExposure: 1200000,
+    regulatoryReference: 'Bursa Malaysia Sustainability Reporting Framework',
+  },
+  {
+    id: 'RSK-0010',
+    title: 'Kubernetes Cluster Version — End of Support',
+    description:
+      'Production EKS clusters are running Kubernetes v1.25, which reached End of Life in October 2024. AWS will cease providing security patches. Running unsupported Kubernetes exposes the platform to unpatched CVEs and may breach cloud security policy.',
+    category: 'operational',
+    severity: 'medium',
+    status: 'in_progress',
+    probability: 0.70,
+    impact: 0.55,
+    riskScore: 61,
+    owner: stakeholders[1],
+    department: 'Technology',
+    createdAt: '2025-01-25T08:00:00Z',
+    updatedAt: '2025-04-08T10:00:00Z',
+    dueDate: '2025-05-30T00:00:00Z',
+    tags: ['Kubernetes', 'EKS', 'upgrade', 'EOL', 'CVE'],
+    mitigationPlan:
+      'Upgrade EKS clusters from v1.25 to v1.29 via in-place rolling upgrade. Validate application compatibility in staging. Schedule production upgrade during low-traffic maintenance window.',
+    mitigationActions: [
+      {
+        id: 'act-010a',
+        description: 'Complete upgrade in staging environment',
+        owner: 'Priya Nair',
+        dueDate: '2025-05-05T00:00:00Z',
+        status: 'in_progress',
+      },
+      {
+        id: 'act-010b',
+        description: 'Production upgrade — scheduled maintenance window',
+        owner: 'Priya Nair',
+        dueDate: '2025-05-25T00:00:00Z',
+        status: 'pending',
+      },
+    ],
+    relatedRisks: ['RSK-0008'],
+    auditTrail: [
+      {
+        id: 'aud-010a',
+        timestamp: '2025-01-25T08:00:00Z',
+        actor: 'Rajesh Kumar',
+        action: 'Risk Created',
+        detail: 'AWS EKS EOL notification received in January.',
+      },
+    ],
+    aiRecommendation:
+      'Kubernetes version drift is a commonly underestimated security risk. Multiple critical CVEs disclosed in 2024 affect v1.25 and below. The in-place upgrade path is correct — recommend pinning all Helm chart versions before the upgrade to prevent dependency mismatches that could cause post-upgrade service disruptions.',
+    financialExposure: 500000,
+    regulatoryReference: undefined,
+  },
+  {
+    id: 'RSK-0011',
+    title: 'Business Continuity Plan — Outdated Runbooks',
+    description:
+      'The current BCP documentation was last updated in 2022 and does not reflect new cloud workloads, hybrid infrastructure, or the expanded remote workforce. During a recent table-top exercise, critical runbook gaps were identified that could extend recovery time by 40%.',
+    category: 'operational',
+    severity: 'medium',
+    status: 'open',
+    probability: 0.65,
+    impact: 0.70,
+    riskScore: 65,
+    owner: stakeholders[7],
+    department: 'Operations',
+    createdAt: '2025-02-28T10:00:00Z',
+    updatedAt: '2025-03-20T15:00:00Z',
+    dueDate: '2025-06-30T00:00:00Z',
+    tags: ['BCP', 'DR', 'runbook', 'continuity'],
+    mitigationPlan:
+      'Conduct a full BCP review workshop with all department heads. Update all runbooks to reflect current architecture. Schedule bi-annual BCP table-top exercises. Store runbooks in a version-controlled repository accessible during outages.',
+    mitigationActions: [
+      {
+        id: 'act-011a',
+        description: 'BCP review workshop with all department heads',
+        owner: 'Fatima Al-Rashid',
+        dueDate: '2025-05-20T00:00:00Z',
+        status: 'pending',
+      },
+    ],
+    relatedRisks: ['RSK-0001'],
+    auditTrail: [
+      {
+        id: 'aud-011a',
+        timestamp: '2025-02-28T10:00:00Z',
+        actor: 'Fatima Al-Rashid',
+        action: 'Risk Created',
+        detail: 'Raised after BCP table-top exercise revealed runbook gaps.',
+      },
+    ],
+    aiRecommendation:
+      'BCP documentation drift is often a leading indicator of organisational process debt. Recommend converting static runbooks to automated runbook templates using tools like AWS Systems Manager Run Command, which reduces human error during high-pressure recovery scenarios.',
+    financialExposure: 900000,
+    regulatoryReference: 'BNM/RH/PD 028-2',
+  },
+  {
+    id: 'RSK-0012',
+    title: 'FX Rate Volatility — USD/MYR Hedging Gap',
+    description:
+      'The company has USD 4.2M in unhedged USD-denominated vendor contracts with a 6-month exposure window. Given recent MYR depreciation trends, a 5% adverse FX movement would result in an unbudgeted RM 1.05M increase in procurement costs.',
+    category: 'financial',
+    severity: 'medium',
+    status: 'open',
+    probability: 0.50,
+    impact: 0.65,
+    riskScore: 55,
+    owner: stakeholders[3],
+    department: 'Finance',
+    createdAt: '2025-03-15T10:00:00Z',
+    updatedAt: '2025-04-01T09:00:00Z',
+    dueDate: '2025-06-15T00:00:00Z',
+    tags: ['FX', 'hedging', 'treasury', 'USD', 'MYR'],
+    mitigationPlan:
+      'Engage treasury to execute forward FX contracts covering 80% of USD exposure. Review vendor contract currency denomination for future renewals. Implement monthly FX exposure reporting dashboard.',
+    mitigationActions: [
+      {
+        id: 'act-012a',
+        description: 'Execute forward FX contracts for USD 3.36M',
+        owner: 'Sarah Okonkwo',
+        dueDate: '2025-05-01T00:00:00Z',
+        status: 'in_progress',
+      },
+    ],
+    relatedRisks: [],
+    auditTrail: [
+      {
+        id: 'aud-012a',
+        timestamp: '2025-03-15T10:00:00Z',
+        actor: 'Sarah Okonkwo',
+        action: 'Risk Created',
+        detail: 'Identified during Q1 treasury exposure review.',
+      },
+    ],
+    aiRecommendation:
+      'MYR volatility against USD has increased significantly in Q1 2025, driven by global interest rate divergence. Forward contracts are the correct hedging instrument for this exposure horizon. Recommend also reviewing whether any vendor contracts can be renegotiated to MYR-denominated terms at renewal, reducing structural FX exposure long-term.',
+    financialExposure: 1050000,
+    regulatoryReference: undefined,
+  },
+];
+
+export const getRiskById = (id: string) => risks.find((r) => r.id === id);
+
+export const getRisksByCategory = (category: string) =>
+  risks.filter((r) => r.category === category);
+
+export const getCriticalRisks = () =>
+  risks.filter((r) => r.severity === 'critical');

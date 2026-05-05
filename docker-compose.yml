@@ -1,0 +1,7 @@
+services:
+  portfolio:
+    container_name: portfolio
+    build: .
+    ports:
+      - "3500:3500"
+    restart: unless-stopped
